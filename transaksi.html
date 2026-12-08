@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database &amp; Transaksi Barang - ARISKA Fashion Store</title>
+  <link rel="icon" type="image/png" href="images/Ariska Fashion Store.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    
+    if (sessionStorage.getItem("ariska_admin_login") !== "true") {
+      window.location.replace("login.html");
+    }
+  </script>
+</head>
+<body>
+  <!-- NAVBAR KHUSUS ADMIN -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo">
+        <img src="images/Ariska Fashion Store.png" alt="Logo ARISKA Fashion Store" class="brand-mark-img">
+        <div class="brand-text">
+          <strong>ARISKA Fashion Store</strong>
+          <span>Dashboard Admin</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Lihat Toko (Pelanggan)</a></li>
+        <li><a href="profil.html">Profil Toko</a></li>
+        <li><a href="transaksi.html" class="active">Database &amp; Transaksi</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <span class="admin-status-pill" id="adminStatusPill">Admin: Ariska</span>
+        <button type="button" class="btn btn-danger btn-sm" onclick="logoutAdmin()">Logout</button>
+        <button type="button" class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Buka Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="hero-eyebrow">Admin &amp; Pembukuan</span>
+            <h2>Manajemen Stok &amp; Biaya Transaksi Keluar-Masuk Barang</h2>
+            <p>
+              Kelola daftar produk, catat stok masuk dari supplier, pantau barang keluar dari penjualan, serta rincian biaya transaksi.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-dark btn-sm" onclick="exportLaporanCSV()">Download Spreadsheet (.csv)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetSemuaDatabase()">Reset Data Awal</button>
+          </div>
+        </div>
+
+        <!-- RINGKASAN KPI KEUANGAN & STOK -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span>Total Stok Gudang Saat Ini</span>
+            <strong id="kpiTotalStok">0 pcs</strong>
+            <small>Akumulasi seluruh produk baju</small>
+          </div>
+          <div class="kpi-card kpi-in">
+            <span>Total Biaya Barang Masuk (Restock)</span>
+            <strong id="kpiMasukBiaya">Rp 0</strong>
+            <small id="kpiMasukQty">Total 0 pcs barang masuk</small>
+          </div>
+          <div class="kpi-card kpi-out">
+            <span>Total Nilai Barang Keluar (Penjualan)</span>
+            <strong id="kpiKeluarBiaya">Rp 0</strong>
+            <small id="kpiKeluarQty">Total 0 pcs barang keluar</small>
+          </div>
+          <div class="kpi-card kpi-profit">
+            <span>Selisih Arus Kas (Keluar - Masuk)</span>
+            <strong id="kpiSelisih">Rp 0</strong>
+            <small id="kpiBiayaTambahan">Termasuk ongkir/biaya admin: Rp 0</small>
+          </div>
+        </div>
+
+        <!-- KONEKSI GOOGLE SHEETS -->
+        <div class="card-panel" style="margin-bottom: 2rem;">
+          <div class="db-toolbar" style="margin-bottom: 0.8rem;">
+            <div>
+              <h3 style="border: none; padding: 0; margin: 0;">Sinkronisasi Google Sheets (Spreadsheet Online)</h3>
+              <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 0.25rem;">
+                
+              </p>
+            </div>
+            <span class="badge badge-warn" id="statusSheetsBadge">Belum terhubung</span>
+          </div>
+
+          <div style="display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center;">
+            <input
+              type="url"
+              id="sheetWebAppUrl"
+              class="form-control"
+              style="flex: 1; min-width: 260px;"
+              placeholder="https://script.google.com/macros/s/.../exec"
+            >
+            <button type="button" class="btn btn-primary btn-sm" onclick="simpanLinkSheets()">Simpan Link</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="sinkronSemuaKeSheets()">Kirim Semua Data ke Sheets</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="tarikDataDariSheets()">Ambil Data dari Sheets</button>
+          </div>
+          <div class="form-error" id="sheetSyncError" role="alert"></div>
+        </div>
+
+        <!-- FORM INPUT TRANSAKSI & TAMBAH PRODUK -->
+        <div class="admin-grid">
+          <!-- Form Transaksi Masuk / Keluar -->
+          <div class="card-panel">
+            <h3>Catat Transaksi Barang Masuk / Keluar</h3>
+            <form id="formTransaksiAdmin" onsubmit="return submitTransaksiAdmin(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="trxJenis">Jenis Transaksi *</label>
+                  <select id="trxJenis" class="form-control" onchange="otomatisIsiHargaTransaksi()">
+                    <option value="masuk">Barang Masuk (Restock / Beli)</option>
+                    <option value="keluar">Barang Keluar (Penjualan Manual)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="trxTanggal">Tanggal Transaksi *</label>
+                  <input type="date" id="trxTanggal" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="trxProduk">Pilih Produk Baju *</label>
+                <select id="trxProduk" class="form-control" onchange="otomatisIsiHargaTransaksi()"></select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="trxJumlah">Jumlah (pcs) *</label>
+                  <input type="number" id="trxJumlah" class="form-control" min="1" value="1">
+                </div>
+                <div class="form-group">
+                  <label for="trxHargaSatuan">Harga Satuan (Rp) *</label>
+                  <input type="number" id="trxHargaSatuan" class="form-control" min="1000">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="trxBiayaTambahan">Biaya Ongkir / Admin / Packing (Rp)</label>
+                  <input type="number" id="trxBiayaTambahan" class="form-control" min="0" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="trxPihak">Supplier / Nama Pembeli *</label>
+                  <input type="text" id="trxPihak" class="form-control" placeholder="Contoh: Grosir Tekstil / Rina">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="trxKeterangan">Keterangan Transaksi</label>
+                <input type="text" id="trxKeterangan" class="form-control" placeholder="Contoh: Restock mingguan + biaya kargo">
+              </div>
+
+              <div class="form-error" id="trxError"></div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Simpan Transaksi ke Database
+              </button>
+            </form>
+          </div>
+
+          <!-- Form Tambah Produk Baru -->
+          <div class="card-panel">
+            <h3>Tambah Produk Baju dan Celana Baru </h3>
+            <form id="formProdukBaru" onsubmit="return submitProdukBaru(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="prodNama">Nama Produk Baju *</label>
+                  <input type="text" id="prodNama" class="form-control" placeholder="Contoh: Gamis Silk Pastel">
+                </div>
+                <div class="form-group">
+                  <label for="prodKategori">Kategori *</label>
+                  <select id="prodKategori" class="form-control">
+                    <option value="Dress">Dress</option>
+                    <option value="Atasan">Atasan</option>
+                    <option value="Outerwear">Outerwear</option>
+                    <option value="Bawahan">Bawahan</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="prodHargaBeli">Harga Modal / Masuk (Rp) *</label>
+                  <input type="number" id="prodHargaBeli" class="form-control" placeholder="120000">
+                </div>
+                <div class="form-group">
+                  <label for="prodHargaJual">Harga Jual / Keluar (Rp) *</label>
+                  <input type="number" id="prodHargaJual" class="form-control" placeholder="185000">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="prodStok">Stok Awal (pcs) *</label>
+                  <input type="number" id="prodStok" class="form-control" min="0" value="10">
+                </div>
+                <div class="form-group">
+                  <label for="prodGambarPath">Atau Path Foto di Folder <code>images/</code></label>
+                  <input type="text" id="prodGambarPath" class="form-control" placeholder="images/baju-baru.jpg" oninput="ubahPathFotoProdukBaru(this)">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="prodUploadFoto">Upload Foto Baju </label>
+                <input type="file" id="prodUploadFoto" class="form-control" accept="image/*" onchange="previewUploadFoto(this)">
+                <img id="previewFotoBaru" alt="Preview foto baju" style="display:none; width:84px; height:84px; object-fit:cover; border-radius:8px; margin-top:0.5rem; border:1px solid var(--border);">
+              </div>
+
+              <div class="form-group">
+                <label for="prodDeskripsi">Deskripsi Singkat</label>
+                <input type="text" id="prodDeskripsi" class="form-control" placeholder="Bahan, ukuran, dan keunggulan model baju...">
+              </div>
+
+              <div class="form-error" id="prodError"></div>
+
+              <button type="submit" class="btn btn-dark" style="width: 100%;">
+                Tambah ke Database Produk
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TABEL RIWAYAT TRANSAKSI KELUAR MASUK BARANG -->
+        <div class="card-panel" style="margin-bottom: 2rem;">
+          <div class="db-toolbar">
+            <div>
+              <h3 style="border: none; padding: 0; margin: 0;">Riwayat Biaya Transaksi Keluar &amp; Masuk Barang</h3>
+            </div>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="filter-pill trx-filter-pill active" onclick="filterTransaksi('semua', this)">Semua</button>
+              <button type="button" class="filter-pill trx-filter-pill" onclick="filterTransaksi('masuk', this)">Barang Masuk</button>
+              <button type="button" class="filter-pill trx-filter-pill" onclick="filterTransaksi('keluar', this)">Barang Keluar</button>
+              <input type="text" id="searchTransaksi" class="search-box" placeholder="Cari kode / produk / pihak..." oninput="renderTabelTransaksi()">
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode &amp; Tanggal</th>
+                  <th>Arus Barang</th>
+                  <th>Nama Baju</th>
+                  <th>Jumlah</th>
+                  <th>Harga Satuan</th>
+                  <th>Biaya Tambahan</th>
+                  <th>Total Biaya</th>
+                  <th>Supplier / Pembeli &amp; Ket.</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTransaksi"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABEL DATABASE PRODUK -->
+        <div class="card-panel">
+          <h3>Database Katalog Produk &amp; Harga Modal/Jual</h3>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Foto</th>
+                  <th>Kode &amp; Nama Produk</th>
+                  <th>Kategori</th>
+                  <th>Harga Modal (Masuk)</th>
+                  <th>Harga Jual (Keluar)</th>
+                  <th>Sisa Stok</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyProdukAdmin"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="editProdukModal" onclick="if (event.target === this) tutupModalEditProduk()">
+    <div class="modal-card edit-modal-card" role="dialog" aria-modal="true" aria-labelledby="editProdukTitle">
+      <form id="formEditProduk" onsubmit="return simpanEditProduk(event)">
+        <h3 id="editProdukTitle">Edit Produk</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editProdKode">Kode Produk *</label>
+            <input type="text" id="editProdKode" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editProdNama">Nama Produk *</label>
+            <input type="text" id="editProdNama" class="form-control" minlength="3" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editProdKategori">Kategori *</label>
+          <select id="editProdKategori" class="form-control" required>
+            <option value="Dress">Dress</option>
+            <option value="Atasan">Atasan</option>
+            <option value="Outerwear">Outerwear</option>
+            <option value="Bawahan">Bawahan</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editProdHargaBeli">Harga Modal (Rp) *</label>
+            <input type="number" id="editProdHargaBeli" class="form-control" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="editProdHargaJual">Harga Jual (Rp) *</label>
+            <input type="number" id="editProdHargaJual" class="form-control" min="1" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editProdStok">Sisa Stok (pcs) *</label>
+            <input type="number" id="editProdStok" class="form-control" min="0" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="editProdDeskripsi">Deskripsi</label>
+            <input type="text" id="editProdDeskripsi" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editProdGambarPath">Path Foto di Folder <code>images/</code></label>
+          <input type="text" id="editProdGambarPath" class="form-control" placeholder="images/foto-produk.jpg" oninput="ubahPathFotoProdukEdit(this)">
+        </div>
+        <div class="form-group">
+          <label for="editProdUploadFoto">Atau unggah foto baru</label>
+          <input type="file" id="editProdUploadFoto" class="form-control" accept="image/*" onchange="previewEditUploadFoto(this)">
+          <img id="editPreviewFoto" alt="Pratinjau foto produk" style="display:none; width:100px; height:100px; object-fit:cover; border-radius:8px; margin-top:0.5rem; border:1px solid var(--border);">
+        </div>
+        <div class="form-error" id="editProdError"></div>
+        <div class="edit-modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="tutupModalEditProduk()">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editTransaksiModal" onclick="if (event.target === this) tutupModalEditTransaksi()">
+    <div class="modal-card edit-modal-card" role="dialog" aria-modal="true" aria-labelledby="editTransaksiTitle">
+      <form id="formEditTransaksi" onsubmit="return simpanEditTransaksi(event)">
+        <h3 id="editTransaksiTitle">Edit Transaksi</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTrxKode">Kode Transaksi *</label>
+            <input type="text" id="editTrxKode" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="editTrxTanggal">Tanggal *</label>
+            <input type="date" id="editTrxTanggal" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTrxJenis">Jenis Transaksi *</label>
+            <select id="editTrxJenis" class="form-control" required>
+              <option value="masuk">Barang Masuk</option>
+              <option value="keluar">Barang Keluar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTrxProduk">Produk *</label>
+            <select id="editTrxProduk" class="form-control" required></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTrxJumlah">Jumlah (pcs) *</label>
+            <input type="number" id="editTrxJumlah" class="form-control" min="1" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="editTrxHargaSatuan">Harga Satuan (Rp) *</label>
+            <input type="number" id="editTrxHargaSatuan" class="form-control" min="1" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editTrxBiayaTambahan">Biaya Tambahan (Rp)</label>
+            <input type="number" id="editTrxBiayaTambahan" class="form-control" min="0" value="0" required>
+          </div>
+          <div class="form-group">
+            <label for="editTrxPihak">Supplier / Pembeli *</label>
+            <input type="text" id="editTrxPihak" class="form-control" minlength="3" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editTrxKeterangan">Keterangan</label>
+          <input type="text" id="editTrxKeterangan" class="form-control">
+        </div>
+        <div class="form-error" id="editTrxError"></div>
+        <div class="edit-modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="tutupModalEditTransaksi()">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>ARISKA Fashion Store</h3>
+          <p>
+            Kelola katalog, catat stok masuk dan keluar, serta unduh laporan transaksi toko.
+          </p>
+        </div>
+        <div>
+          <h4>Navigasi Cepat</h4>
+          <ul>
+            <li><a href="index.html">Lihat Toko (Pelanggan)</a></li>
+            <li><a href="profil.html">Profil Toko</a></li>
+            <li><a href="transaksi.html">Dashboard Admin</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Operasional</h4>
+          <ul>
+            <li>Catat restock barang</li>
+            <li>Pantau transaksi penjualan</li>
+            <li>Unduh laporan CSV</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 ARISKA Fashion Store.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Toko - ARISKA Fashion Store</title>
+  <link rel="icon" type="image/png" href="images/Ariska Fashion Store.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo">
+        <img src="images/Ariska Fashion Store.png" alt="Logo ARISKA Fashion Store" class="brand-mark-img">
+        <div class="brand-text">
+          <strong>ARISKA Fashion Store</strong>
+          <span>Modern Boutique</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="index.html#katalog">Katalog Baju</a></li>
+        <li><a href="index.html#checkoutSection">Pemesanan</a></li>
+        <li><a href="profil.html" class="active">Profil Toko</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="cart-btn" aria-label="Buka keranjang belanja" onclick="scrollKeKeranjang()">
+          <span>Keranjang</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button type="button" class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Buka Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HALAMAN PROFIL TOKO -->
+    <section class="section">
+      <div class="container profile-hero">
+        <div class="owner-card">
+          <img src="images/Ariska Fashion Store.png" alt="Logo ARISKA Fashion Store">
+          <h2>Ariska</h2>
+          <p class="role">Fashion Store</p>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            Pilihan busana untuk membantu melengkapi gaya sehari-hari.
+          </p>
+        </div>
+
+        <div>
+          <span class="hero-eyebrow">ARISKA Fashion Store</span>
+          <h1 style="font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1rem;">
+            Temukan busana favoritmu
+          </h1>
+          <p style="color: var(--text-muted); margin-bottom: 1rem;">
+            Jelajahi katalog ARISKA Fashion Store untuk melihat foto, harga, dan stok produk yang tersedia.
+            Tambahkan pilihanmu ke keranjang untuk melihat ringkasan pesanan.
+          </p>
+          <p style="color: var(--text-muted);">
+            Website ini menyediakan katalog busana, keranjang belanja, dan formulir pemesanan dalam satu tempat.
+          </p>
+
+          <a href="index.html#katalog" class="btn btn-primary" style="margin-top: 1.4rem;">Belanja Koleksi</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt profile-highlights">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="hero-eyebrow">Belanja lebih nyaman</span>
+            <h2>Semua yang dibutuhkan, dalam satu tempat</h2>
+            <p>Kenali koleksi, cek ketersediaan, dan siapkan pesanan dengan alur yang sederhana.</p>
+          </div>
+        </div>
+        <div class="profile-highlight-grid">
+          <article class="profile-highlight-card">
+            <span>01</span>
+            <h3>Koleksi busana</h3>
+            <p>Jelajahi berbagai kategori untuk menemukan pilihan yang sesuai.</p>
+          </article>
+          <article class="profile-highlight-card">
+            <span>02</span>
+            <h3>Informasi transparan</h3>
+            <p>Harga dan jumlah stok ditampilkan pada katalog produk.</p>
+          </article>
+          <article class="profile-highlight-card">
+            <span>03</span>
+            <h3>Ringkasan pesanan</h3>
+            <p>Periksa produk dan biaya pengiriman sebelum membuat pesanan.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>ARISKA Fashion Store</h3>
+          <p>
+            Temukan pilihan busana dan buat pesanan langsung dari katalog ARISKA Fashion Store.
+          </p>
+        </div>
+        <div>
+          <h4>Navigasi Cepat</h4>
+          <ul>
+            <li><a href="index.html">Beranda &amp; Katalog</a></li>
+            <li><a href="profil.html">Profil Toko</a></li>
+            <li><a href="login.html" id="footerAdminLink">Login Admin</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Belanja</h4>
+          <ul>
+            <li><a href="index.html#katalog">Lihat Katalog</a></li>
+            <li><a href="index.html#checkoutSection">Keranjang &amp; Pemesanan</a></li>
+            <li><a href="profil.html">Tentang Toko</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 ARISKA Fashion Store.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

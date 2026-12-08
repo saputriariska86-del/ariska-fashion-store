@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARISKA Fashion Store - Butik Busana Modern</title>
+  <link rel="icon" type="image/png" href="images/Ariska Fashion Store.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo">
+        <img src="images/Ariska Fashion Store.png" alt="Logo ARISKA Fashion Store" class="brand-mark-img">
+        <div class="brand-text">
+          <strong>ARISKA Fashion Store</strong>
+          <span>Modern Boutique</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">Beranda</a></li>
+        <li><a href="#katalog">Katalog Baju</a></li>
+        <li><a href="#checkoutSection">Pemesanan</a></li>
+        <li><a href="profil.html">Profil Toko</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="cart-btn" aria-label="Buka keranjang belanja" onclick="scrollKeKeranjang()">
+          <span>Keranjang</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button type="button" class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Buka Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOMEPAGE HERO -->
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">Koleksi Pilihan • ARISKA Fashion Store</span>
+          <h1>Pilihan busana untuk setiap harimu</h1>
+          <p>
+            Temukan gaya yang terasa seperti dirimu. Jelajahi koleksi, cek stok, dan siapkan pesanan dalam beberapa langkah.
+          </p>
+          <div class="hero-cta">
+            <a href="#katalog" class="btn btn-primary">Lihat Koleksi</a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <strong id="statTotalProduk">6 Model</strong>
+              <span>Koleksi Baju</span>
+            </div>
+            <div>
+              <strong id="statTotalStok">82 Pcs</strong>
+              <span>Stok Tersedia</span>
+            </div>
+            <div>
+              <strong>Pesan Praktis</strong>
+              <span>Lihat ringkasan sebelum memesan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img src="images/denim jaket.jpg" alt="Koleksi jaket denim ARISKA Fashion Store">
+          <div class="hero-image-caption">
+            <span>ARISKA EDIT</span>
+            <strong>Temukan gayamu</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="benefit-strip" aria-label="Fitur belanja">
+      <div class="container benefit-grid">
+        <article class="benefit-item">
+          <span class="benefit-number">01</span>
+          <div>
+            <h2>Jelajahi koleksi</h2>
+            <p>Temukan pilihan busana berdasarkan kategori.</p>
+          </div>
+        </article>
+        <article class="benefit-item">
+          <span class="benefit-number">02</span>
+          <div>
+            <h2>Info produk jelas</h2>
+            <p>Lihat foto, harga, dan stok pada setiap produk.</p>
+          </div>
+        </article>
+        <article class="benefit-item">
+          <span class="benefit-number">03</span>
+          <div>
+            <h2>Pesan dengan mudah</h2>
+            <p>Periksa ringkasan belanja sebelum mengirim pesanan.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- KATALOG PRODUK -->
+    <section class="section" id="katalog">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Pilih Busana Favoritmu</h2>
+            <p>Lihat detail harga dan stok sebelum menambahkan produk ke keranjang.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills">
+            <button type="button" class="filter-pill active" onclick="pilihKategori('Semua', this)">Semua</button>
+            <button type="button" class="filter-pill" onclick="pilihKategori('Dress', this)">Dress</button>
+            <button type="button" class="filter-pill" onclick="pilihKategori('Atasan', this)">Atasan</button>
+            <button type="button" class="filter-pill" onclick="pilihKategori('Outerwear', this)">Outerwear</button>
+            <button type="button" class="filter-pill" onclick="pilihKategori('Bawahan', this)">Bawahan</button>
+          </div>
+
+          <input
+            type="text"
+            id="searchProduk"
+            class="search-box"
+            placeholder="Cari nama atau kode baju..."
+            oninput="renderKatalog()"
+          >
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- KERANJANG & FORMULIR PEMESANAN -->
+    <section class="section section-alt" id="checkoutSection">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Keranjang &amp; Formulir Pemesanan</h2>
+            <p>Lengkapi data pengiriman di bawah ini untuk memproses pesanan Anda.</p>
+          </div>
+        </div>
+
+        <div class="checkout-grid">
+          
+          <div class="card-panel">
+            <h3>Ringkasan Keranjang Belanja</h3>
+            <div class="cart-list" id="cartList"></div>
+
+            <div class="summary-rows">
+              <div class="summary-row">
+                <span>Subtotal Produk</span>
+                <strong id="sumSubtotal">Rp 0</strong>
+              </div>
+              <div class="summary-row">
+                <span>Ongkos Kirim</span>
+                <strong id="sumOngkir">Rp 0</strong>
+              </div>
+              <div class="summary-row summary-total">
+                <span>Total Pesanan</span>
+                <span id="sumTotal">Rp 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulir Checkout -->
+          <div class="card-panel">
+            <h3>Formulir Data Pembeli</h3>
+            <form id="checkoutForm" onsubmit="return prosesCheckout(event)">
+              <div class="form-group">
+                <label for="checkoutNama">Nama Lengkap Pembeli *</label>
+                <input type="text" id="checkoutNama" class="form-control" placeholder="Contoh: Siti Rahmawati">
+              </div>
+
+              <div class="form-group">
+                <label for="checkoutTelepon">Nomor WhatsApp / HP *</label>
+                <input type="text" id="checkoutTelepon" class="form-control" placeholder="Contoh: 081234567890">
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="checkoutPengiriman">Metode Pengiriman</label>
+                  <select id="checkoutPengiriman" class="form-control" onchange="renderKeranjang()">
+                    <option value="Reguler">Reguler (Rp 15.000)</option>
+                    <option value="Express">Express (Rp 28.000)</option>
+                    <option value="Ambil di Toko">Ambil di Toko (Gratis)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="checkoutBayar">Metode Pembayaran</label>
+                  <select id="checkoutBayar" class="form-control">
+                    <option value="Transfer Bank">Transfer Bank</option>
+                    <option value="QRIS">QRIS</option>
+                    <option value="COD">Bayar di Tempat (COD)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="checkoutAlamat">Alamat Lengkap Pengiriman *</label>
+                <textarea id="checkoutAlamat" rows="3" class="form-control" placeholder="Jalan, Kecamatan, Kota, Kode Pos..."></textarea>
+              </div>
+
+              <div class="form-error" id="checkoutError"></div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
+                Buat Pesanan
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL STRUK TRANSAKSI -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-card">
+      <h3 style="color: var(--success);">Pesanan Berhasil Dibuat</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.3rem;">
+        Pesanan telah dicatat. Berikut ringkasan pesanan Anda.
+      </p>
+      <div class="receipt-box" id="receiptDetail"></div>
+      <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="tutupModalStruk()">Selesai &amp; Lanjut Belanja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>ARISKA Fashion Store</h3>
+          <p>
+            Temukan pilihan busana dan buat pesanan langsung dari katalog ARISKA Fashion Store.
+          </p>
+        </div>
+        <div>
+          <h4>Navigasi Cepat</h4>
+          <ul>
+            <li><a href="index.html">Beranda &amp; Katalog</a></li>
+            <li><a href="profil.html">Profil Toko</a></li>
+            <li><a href="login.html" id="footerAdminLink">Login Admin</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Belanja</h4>
+          <ul>
+            <li><a href="#katalog">Lihat Katalog</a></li>
+            <li><a href="#checkoutSection">Keranjang &amp; Pemesanan</a></li>
+            <li><a href="profil.html">Tentang Toko</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 ARISKA Fashion Store.
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
