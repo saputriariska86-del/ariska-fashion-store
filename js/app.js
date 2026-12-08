@@ -1190,6 +1190,18 @@ async function tarikDataDariSheets() {
   }
 }
 
+async function sinkronKatalogPublik() {
+  const hasil = await ambilSemuaDariGoogleSheets();
+  if (hasil.sukses) {
+    renderKatalog();
+    renderKeranjang();
+    perbaruiBadgeKeranjang();
+    return;
+  }
+
+  tampilkanToast("Katalog online belum dapat diperbarui. Menampilkan data yang tersimpan di perangkat ini.");
+}
+
 function resetSemuaDatabase() {
   if (!confirm("Reset seluruh database produk dan transaksi kembali ke data awal?")) return;
   resetDatabaseKeAwal();
@@ -1271,6 +1283,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   renderKatalog();
   renderKeranjang();
+  if (document.getElementById("productsGrid")) {
+    sinkronKatalogPublik();
+  }
 
  
   const trxTanggal = document.getElementById("trxTanggal");

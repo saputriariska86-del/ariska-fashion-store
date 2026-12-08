@@ -392,7 +392,7 @@ async function ambilSemuaDariGoogleSheets() {
             hargaBeli: Number(p.hargaBeli),
             hargaJual: Number(p.hargaJual),
             stok: Number(p.stok),
-            gambar: (cocok && cocok.gambar) ? cocok.gambar : "images/produk-default.svg",
+            gambar: p.gambar || (cocok && cocok.gambar) || "images/produk-default.svg",
             deskripsi: p.deskripsi || ""
           };
         });
